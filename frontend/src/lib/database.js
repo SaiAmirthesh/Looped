@@ -150,19 +150,33 @@ export const completeHabit = async (habitId, userId, xpEarned = 10) => {
     // 2. Fetch profile + habit in parallel (one round-trip each, concurrent)
     const [profileRes, habitRes] = await Promise.all([
       supabase.from('user_profiles').select('current_xp, level, total_xp').eq('id', userId).single(),
-      supabase.from('habits').select('skill, streak').eq('id', habitId).single(),
+      supabase.from('habits').select('skill, streak, longest_streak, last_completed').eq('id', habitId).single(),
     ]);
     if (profileRes.error) throw profileRes.error;
     if (habitRes.error) throw habitRes.error;
 
     const xpFields = applyXpDelta(profileRes.data, xpEarned);
-    const newStreak = (habitRes.data.streak ?? 0) + 1;
+    
+    let newStreak = (habitRes.data.streak ?? 0) + 1;
+    let newLongestStreak = habitRes.data.longest_streak ?? 0;
+
+    if (habitRes.data.last_completed) {
+      const todayDate = new Date(todayStr);
+      const lastDate = new Date(habitRes.data.last_completed);
+      const diffDays = Math.round(Math.abs(todayDate - lastDate) / (1000 * 60 * 60 * 24));
+      
+      if (diffDays > 1) {
+        newStreak = 1;
+      }
+    }
+
+    newLongestStreak = Math.max(newLongestStreak, newStreak);
 
     // 3. Update profile XP + skill XP in parallel
     await Promise.all([
       supabase.from('user_profiles').update(xpFields).eq('id', userId),
       addSkillXP(userId, habitRes.data.skill, xpEarned),
-      supabase.from('habits').update({ streak: newStreak, last_completed: todayStr }).eq('id', habitId),
+      supabase.from('habits').update({ streak: newStreak, longest_streak: newLongestStreak, last_completed: todayStr }).eq('id', habitId),
     ]);
 
     return { success: true, xpAwarded: xpEarned, newLevel: xpFields.level };

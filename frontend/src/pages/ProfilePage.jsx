@@ -370,17 +370,6 @@ const ProfilePage = () => {
                                     ))}
                                 </div>
                             </div>
-
-                            {/* Danger Zone */}
-                            <div className="bg-destructive/5 border border-destructive/20 rounded-xl p-4 md:p-5 hstack justify-between sm:flex-row flex-col gap-4">
-                                <div>
-                                    <h4 className="text-xs md:text-sm font-bold text-foreground mb-1 leading-tight">Danger Zone</h4>
-                                    <p className="text-[10px] md:text-xs text-muted-foreground leading-relaxed">Irreversible actions that affect your account</p>
-                                </div>
-                                <button className="w-full sm:w-auto px-4 py-2 bg-destructive text-destructive-foreground rounded-lg hover:opacity-90 transition text-xs md:text-sm font-bold shadow-md">
-                                    Delete Account
-                                </button>
-                            </div>
                         </div>
                     </div>
                 </div>
